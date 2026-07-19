@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fanpilot"
+version = "0.1.0"
+description = "Temperature/power-driven fan control for GPU servers (ASRock Rack BMC + NVIDIA NVML)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "local-inference-lab" }]
+keywords = ["fan-control", "gpu", "nvml", "ipmi", "bmc", "asrock-rack", "prometheus"]
+classifiers = [
+    "Environment :: No Input/Output (Daemon)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Hardware",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "nvidia-ml-py>=12.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/local-inference-lab/fanpilot"
+
+[project.scripts]
+fanpilot = "fanpilot.cli:main"
+
+[tool.setuptools]
+packages = ["fanpilot"]

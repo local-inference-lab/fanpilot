@@ -1,0 +1,17 @@
+[Unit]
+Description=fanpilot Prometheus exporter (GPU NVML + BMC sensors)
+After=network-online.target nvidia-persistenced.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/fanpilot/bmc.env
+ExecStart=/usr/bin/python3 -m fanpilot exporter
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

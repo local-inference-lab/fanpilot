@@ -1,0 +1,16 @@
+# secrets / local config -- never commit
+fanpilot.toml
+bmc.env
+*.env
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# runtime
+state.json

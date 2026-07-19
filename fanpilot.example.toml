@@ -1,0 +1,44 @@
+# fanpilot configuration.
+#
+# Copy to /etc/fanpilot/fanpilot.toml (or ./fanpilot.toml) and edit.
+# Every value below is a default -- you only need to set what you change.
+#
+# SECURITY: prefer the FANPILOT_BMC_PASSWORD environment variable for the BMC
+# password instead of putting it here. The systemd units ship with an
+# EnvironmentFile=/etc/fanpilot/bmc.env hook for exactly this.
+
+[bmc]
+url        = "https://169.254.0.17"   # BMC web address (link-local USB NIC here)
+user       = "admin"
+password   = "changeme"               # better: FANPILOT_BMC_PASSWORD env var
+verify_tls = false                    # BMC uses a self-signed cert
+timeout_s  = 8.0
+
+[case_fans]
+# BMC fan IDs (see GET /api/settings/fan/names) that fanpilot drives.
+# Fans not listed keep their existing BMC mode -- e.g. leave the CPU fan on auto.
+controlled = [1, 2, 4, 5, 6, 7, 8]
+
+# GPU max temperature (C) -> PWM %. Quiet at idle, ramps hard under load.
+temp_curve = [[40, 30], [55, 40], [65, 55], [75, 75], [82, 95], [87, 100]]
+
+# Sum of all GPU power (W) -> PWM %. Proactive: ramps the chassis fans on heat
+# being dumped in, before the temperature reading catches up. The effective
+# case PWM is max(temp_curve, power_curve).
+power_curve = [[1000, 30], [2000, 45], [4000, 60], [6000, 80], [8000, 100]]
+
+failsafe_pwm = 90   # used when telemetry is missing and on shutdown
+
+[gpu_fans]
+enabled = true
+# Per-card GPU temperature (C) -> PWM %.
+curve = [[40, 30], [60, 50], [70, 70], [75, 85], [80, 100]]
+
+[daemon]
+poll_interval_s = 5.0
+min_change_pct  = 3
+state_file      = "/var/lib/fanpilot/state.json"
+
+[exporter]
+port           = 9101
+scrape_cache_s = 5.0

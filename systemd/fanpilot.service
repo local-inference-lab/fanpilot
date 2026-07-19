@@ -1,0 +1,28 @@
+[Unit]
+Description=fanpilot -- GPU temperature/power-driven fan control (case + GPU fans)
+After=network-online.target nvidia-persistenced.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# BMC password: put FANPILOT_BMC_PASSWORD=... in this file (chmod 600).
+EnvironmentFile=-/etc/fanpilot/bmc.env
+
+# Optional: if the BMC is only reachable over a USB link-local NIC, bring up the
+# host-side address here. Harmless if it already exists ('-' ignores failure).
+# ExecStartPre=-/usr/sbin/ip addr add 169.254.0.18/16 dev enxXXXXXXXXXXXX
+
+ExecStart=/usr/bin/python3 -m fanpilot run
+ExecStop=/usr/bin/python3 -m fanpilot restore
+
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# fanpilot needs its state dir writable; everything else can be read-only.
+StateDirectory=fanpilot
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
